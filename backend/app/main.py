@@ -3,8 +3,9 @@ import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from pydantic import BaseModel, Feild
+from pydantic import BaseModel, Field 
 from sqlalchemy.orm import Session
+from sqlalchemy import select, func
 
 from .db import Base, engine, get_db 
 from .models import Metric
@@ -48,7 +49,7 @@ def health():
 def health():
     return {'status': 'ok'}
 
-@app.get('/ingest', status_code=201, dependencies=[Depends(require_key)])
+@app.post('/ingest', status_code=201, dependencies=[Depends(require_key)])
 def ingest(m: MetricIn, db: Session= Depends(get_db)):
     db.add(Metric(**m.model_dump()))
     db.commit()
@@ -58,7 +59,16 @@ def ingest(m: MetricIn, db: Session= Depends(get_db)):
 def hosts(db: Session = Depends(get_db)):
     latest = select(func.max(Metric.id).label('mid')).group_by(Metric.host).subquery()
     rows = db.execute(
-        select(Metric).join(latest, Metric.id == latest.c.mid).order_by(Metric.host)).scalars()
+        select(Metric).join(latest, Metric.id == latest.c.mid).order_by(Metric.host)).scalars().all()
+    return [
+        {
+            'host': row.host,
+            'cpu': row.cpu,
+            'ram': row.ram,
+            'disk': row.disk
+        }
+        for row in rows
+    ]
 
 @app.get('/hosts/{host}/metrics')
 def history(host: str, limit: int=50, db: Session = Depends(get_db)):
