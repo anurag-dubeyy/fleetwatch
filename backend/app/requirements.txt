@@ -3,3 +3,4 @@ uvicorn[standard]
 pydantic
 SQLAlchemy
 psycopg2-binary
+prometheus-client==0.20.0

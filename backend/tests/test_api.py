@@ -43,3 +43,10 @@ def test_history_and_404(client):
     assert r.status_code == 200
     assert len(r.json()) == 2
     assert client.get('/hosts/unknown/metrics').status_code == 404
+
+def test_metrics_endpoint(client):
+    client.post('/ingest', json=GOOD, headers=HEADERS)
+    r = client.get('/metrics')
+    assert r.status_code == 200
+    assert 'fleet_cpu_percent' in r.text
+    

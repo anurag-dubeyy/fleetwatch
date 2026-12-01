@@ -1,8 +1,10 @@
 import os
 import secrets
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
 from pydantic import BaseModel, Field 
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
@@ -12,6 +14,11 @@ from .models import Metric
 
 API_KEY = os.getenv('API_KEY', 'change-me')
 
+CPU = Gauge('fleet_cpu_percent', 'CPU usage percent', ['host'])
+RAM = Gauge('fleet_ram_percent', 'RAM usage percent', ['host'])
+DISK = Gauge('fleet_disk_percent', 'Disk usage percent', ['host'])
+LAST_SEEN = Gauge('fleet_last_seen_timestamp_seconds', 'Unix time of last reading', ['host'])
+INGESTED = Counter('fleet_ingest', 'Readings recieved', ['host'])
 
 @asynccontextmanager
 async def lifespan (app: FastAPI):
@@ -45,29 +52,24 @@ def row_to_dict(r: Metric):
 def health():
     return {'status':'ok'}
 
-@app.get('/health')
-def health():
-    return {'status': 'ok'}
-
 @app.post('/ingest', status_code=201, dependencies=[Depends(require_key)])
 def ingest(m: MetricIn, db: Session= Depends(get_db)):
     db.add(Metric(**m.model_dump()))
     db.commit()
+    CPU.labels(m.host).set(m.cpu)
+    RAM.labels(m.host).set(m.ram)
+    DISK.labels(m.host).set(m.disk)
+    LAST_SEEN.labels(m.host).set(time.time())
+    INGESTED.labels(m.host).inc()
     return {'saved':True}
 
 @app.get('/hosts')
 def hosts(db: Session = Depends(get_db)):
     latest = select(func.max(Metric.id).label('mid')).group_by(Metric.host).subquery()
     rows = db.execute(
-        select(Metric).join(latest, Metric.id == latest.c.mid).order_by(Metric.host)).scalars().all()
+        select(Metric).join(latest, Metric.id == latest.c.mid).order_by(Metric.host)).scalars()
     return [
-        {
-            'host': row.host,
-            'cpu': row.cpu,
-            'ram': row.ram,
-            'disk': row.disk
-        }
-        for row in rows
+        row_to_dict(r) for r in rows
     ]
 
 @app.get('/hosts/{host}/metrics')
@@ -86,3 +88,7 @@ def history(host: str, limit: int=50, db: Session = Depends(get_db)):
     if not rows:
         raise HTTPException(status_code=404, detail='Host not found')
     return [row_to_dict(r) for r in rows]
+
+@app.get('/metrics', include_in_schema=False)
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

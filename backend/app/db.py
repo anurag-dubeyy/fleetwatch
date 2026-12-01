@@ -4,7 +4,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL = os.getenv(
     'DATABASE_URL',
-'postgresql://fleet:fleetpass@db:54232/fleetwatch'
+'postgresql+psycopg2://fleet:fleetpass@db:5432/fleetwatch'
 )
 
 connect_args = {}
