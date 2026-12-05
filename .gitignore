@@ -8,3 +8,4 @@ __pycache__/
 *.tfvars
 .terraform/
 *.db
+monitoring/alertmanager/alertmanager.yml

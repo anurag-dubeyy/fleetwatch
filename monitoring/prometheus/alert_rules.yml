@@ -1,0 +1,35 @@
+groups:
+  - name: fleetwatch
+    rules:
+      - alert: HighCPU
+        expr: fleet_cpu_percent > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High CPU on {{ $labels.host }}'
+          description: 'CPU has been above 80% for 2 minutes (now {{ $value}}).'
+      - alert: HighMemory
+        expr: fleet_ram_percent > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High memory on {{ $labels.host}}'
+          description: 'RAM has been above 85% for 2 minutes (now {{ $value }}).'
+      - alert: DiskAlmostFull
+        expr: fleet_disk_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Disk almost full on {{ $labels.host }}'
+          description: 'Disk usage has been above 85% for 5 minutes (now{{ $value}}).'
+      - alert: HostDown
+        expr: time() - fleet_last_seen_timestamp_seconds > 60
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.host }} stopped reporting'
+          description: 'No reading from {{ $labels.host }} for more than 1 minute.'
