@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.db import Base, engine
 from app.main import app
 
+
 @pytest.fixture(autouse=True)
 def clean_db():
     Base.metadata.drop_all(bind=engine)

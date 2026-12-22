@@ -9,3 +9,4 @@ __pycache__/
 .terraform/
 *.db
 monitoring/alertmanager/alertmanager.yml
+.ruff_cache/

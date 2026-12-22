@@ -5,11 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
-from pydantic import BaseModel, Field 
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func
 
-from .db import Base, engine, get_db 
+from .db import Base, engine, get_db
 from .models import Metric
 
 API_KEY = os.getenv('API_KEY', 'change-me')

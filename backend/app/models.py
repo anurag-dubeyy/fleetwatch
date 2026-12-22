@@ -1,8 +1,9 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, DateTime, Float , Integer,String
+from sqlalchemy import Column, DateTime, Float, Integer, String
 
 from .db import Base
+
 
 def utcnow():
     return datetime.now(timezone.utc)
