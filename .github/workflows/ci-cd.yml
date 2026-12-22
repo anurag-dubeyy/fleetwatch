@@ -51,7 +51,7 @@ jobs:
           cache-from: type=gha,mode=max,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e23eac54620cfb913e5ce36c25 
+        uses: aquasecurity/trivy-action@ed142fd0673e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: fleetwatch/${{ matrix.service }}:ci
           severity: CRITICAL,HIGH
