@@ -45,6 +45,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./${{ matrix.service }}
+          file: ./${{ matrix.service }}/${{ matrix.service == 'backend' && 'app/' || '' }}Dockerfile
           load: true
           pull: true
           tags: fleetwatch/${{ matrix.service }}:ci
