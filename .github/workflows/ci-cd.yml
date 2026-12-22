@@ -29,7 +29,8 @@ jobs:
       - name: Lint with ruff
         run: ruff check backend agent
       - name: Run tests
-        run: pytest -v
+        working-directory: backend
+        run: python -m pytest -v
 
   docker-build:
     needs: lint-and-test
@@ -56,4 +57,3 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
-          
